@@ -131,6 +131,74 @@
     },
   };
 
+  /*
+   * 教材化的子主题。每个主题都可以独立阅读，既补足讲义中的解释，
+   * 也让侧边栏可以直接跳到具体知识点。代码示例仍由 codeBlock 统一渲染。
+   */
+  const detailedTopics = {
+    io: [
+      { title: "程序的输入—处理—输出模型", body: "几乎所有初学者程序都可以拆成三个动作：从键盘或文件取得数据，对数据进行计算或判断，再把结果显示出来。先写清楚这三个阶段，可以避免把输入、计算和输出揉成一团，排错时也更容易定位问题。", points: ["输入阶段通常得到字符串，处理阶段才决定是否转换为数字。", "输出阶段只负责展示结果，不会自动改变变量本身的类型。"], code: `name = input("姓名：")\nscore = float(input("分数："))\npassed = score >= 60\nprint(name, "是否通过：", passed)` },
+      { title: "input()、eval() 与显式类型转换", body: "input() 返回的永远是 str，即使用户输入的是 18。eval() 会把字符串当作 Python 表达式求值，适合课堂中输入简单数字表达式；在真实项目里，更推荐 int() 或 float()，因为转换范围更清楚、风险也更小。", points: ["整数用 int(text)，小数用 float(text)。", "转换前应确认输入格式，否则可能产生 ValueError。"], code: `raw = input("请输入两个整数：")\na, b = map(int, raw.split())\nprint(a + b)` },
+      { title: "变量、标识符与动态类型", body: "变量名是指向对象的名字，不是一个固定类型的盒子。Python 在运行时根据绑定的对象决定类型，因此同一个名字可以先绑定整数、再绑定字符串，但为了可读性不建议频繁改变类型。", points: ["标识符只能由字母、数字和下划线组成，且不能以数字开头。", "变量名区分大小写，class、for 等关键字不能拿来命名。"], code: `temperature = 36.5\ntemperature = "36.5℃"\nprint(type(temperature))` },
+      { title: "赋值、运算符与执行顺序", body: "赋值语句会先计算等号右边的表达式，再把结果绑定给左边的名字。`=` 是赋值，`==` 才是比较；复合赋值如 `+=` 等价于“用旧值计算后再绑定”。", points: ["乘除法优先于加减法，复杂表达式可以用括号明确意图。", "赋值是从右到左完成的，多变量赋值可以同时交换两个值。"], code: `a, b = 3, 5\na, b = b, a\ncount = 2\ncount += 3\nprint(a, b, count)` },
+      { title: "print() 与格式化输出", body: "print() 可以一次输出多个对象，默认用空格分隔并在末尾换行。需要把数值嵌入说明文字时，f-string 最直观；格式说明符可以控制小数位数、对齐方式和百分号显示。", points: ["sep 控制对象之间的分隔符，end 控制结尾字符。", "f'{score:.2f}' 表示保留两位小数。"], code: `name = "小林"\nscore = 92.456\nprint(f"{name} 的成绩是 {score:.2f} 分")\nprint("A", "B", sep=" | ", end="\\n")` },
+      { title: "本章综合：先设计再编码", body: "遇到输入输出题时，可以先在草稿上写出“输入变量—转换类型—计算表达式—输出格式”四行，再把它们翻译成 Python。这样即使题目换了背景，解题步骤仍然稳定。", points: ["先确认每个输入的类型，再决定使用 int、float 还是字符串处理。", "最后检查输出中的单位、换行和小数位数是否符合题目要求。"], code: `length = float(input("长："))\nwidth = float(input("宽："))\narea = length * width\nprint(f"面积：{area:.2f}")` },
+    ],
+    types: [
+      { title: "数字与布尔类型", body: "int 表示整数，float 表示带小数的数，bool 只有 True 和 False 两个值。比较运算的结果是布尔值，而布尔值又可以参与条件判断和简单的数值运算。", points: ["`5 / 2` 得到浮点数，`5 // 2` 得到整除结果。", "0、空字符串、空容器通常会被当作 False，其他多数对象会被当作 True。"], code: `a = 5\nprint(a / 2, a // 2, a % 2)\nprint(bool("Python"), bool(""))` },
+      { title: "字符串：索引、切片与不可变性", body: "字符串是有顺序的字符序列，索引从 0 开始，负索引从末尾开始。切片遵循左闭右开规则；字符串本身不可直接修改，replace 等方法会返回一个新字符串。", points: ["`text[start:stop:step]` 中 stop 不会被取到。", "常用方法包括 strip、split、join、replace、find、lower 和 upper。"], code: `text = "Python"\nprint(text[0], text[-1], text[1:4])\nprint("-".join(["2026", "秋", "季"]))` },
+      { title: "列表：可变的有序容器", body: "列表适合保存一组需要增删改的数据。append 一次添加一个元素，extend 会逐项加入可迭代对象；sort 原地排序，sorted 则返回一个新列表。", points: ["下标访问和切片都可以读取列表元素。", "删除元素时要区分 remove(值)、pop(下标) 和 del 切片。"], code: `scores = [78, 92, 65]\nscores.append(88)\nscores.sort(reverse=True)\nprint(scores)\nprint(scores.pop())` },
+      { title: "元组：稳定的序列记录", body: "元组使用圆括号或逗号创建，创建后不能增删其中的元素。它适合表示不会改变的成组数据，也常用于函数返回多个结果和多变量解包。", points: ["单元素元组必须写成 `(value,)`，逗号才是关键。", "元组不可变，但其中若包含列表，列表对象自身仍可能改变。"], code: `point = (120, 80)\nx, y = point\nprint(x, y)\nrecord = ("Python", 3, ["str", "list"])\nrecord[2].append("dict")` },
+      { title: "集合：去重与集合运算", body: "集合没有重复元素，也不保证元素顺序。它最适合做成员判断、去重以及交集、并集、差集运算；创建空集合必须使用 set()，因为 {} 表示空字典。", points: ["in 判断集合成员通常比在长列表中查找更直接。", "集合元素必须是可哈希对象，因此列表不能直接放入集合。"], code: `tags = set(["py", "ai", "py"])\nprint(tags)\nprint({"py", "web"} & {"py", "data"})` },
+      { title: "字典：用键找到值", body: "字典保存 key-value 映射，键必须唯一且可哈希。方括号访问不存在的键会抛出 KeyError；get(key, default) 能安全地提供默认值，items() 适合同时遍历键和值。", points: ["keys、values、items 分别取得键、值和键值对视图。", "更新已有键会覆盖旧值，使用 setdefault 可以在键缺失时设置默认值。"], code: `scores = {"小林": 92, "小周": 88}\nscores["小林"] += 3\nfor name, score in scores.items():\n    print(name, score)` },
+      { title: "可变性与容器选择", body: "字符串和元组不可变，列表、集合和字典可变。选择容器时先问自己：是否需要顺序、是否允许重复、是否需要通过键查找、数据是否会在运行中更新。", points: ["有顺序且会修改：列表；有顺序且不修改：元组。", "只关心去重和成员关系：集合；需要字段映射：字典。"], code: `students = ["小林", "小周", "小林"]\nunique_students = set(students)\nprint(unique_students)` },
+    ],
+    control: [
+      { title: "条件表达式与布尔逻辑", body: "条件语句最终都要得到 True 或 False。比较运算符产生布尔结果，and、or、not 可以把多个条件组合起来；短路求值意味着 Python 可能不会计算右侧表达式。", points: ["and 要求两边都为真，or 只需要一边为真。", "复杂条件用括号分组，避免依赖记忆中的优先级。"], code: `score = 86\nhas_ticket = True\nif score >= 60 and has_ticket:\n    print("可以入场")` },
+      { title: "if / elif / else 分支", body: "Python 按从上到下的顺序检查分支，遇到第一个成立的条件就执行对应代码块，其他分支会被跳过。缩进决定语句属于哪个分支，是语法的一部分。", points: ["分支条件后必须有冒号，代码块统一使用 4 个空格缩进。", "范围判断应从更严格的条件写起，避免前面的条件提前截断后续分支。"], code: `score = 86\nif score >= 90:\n    level = "A"\nelif score >= 60:\n    level = "B"\nelse:\n    level = "C"\nprint(level)` },
+      { title: "for 与 range()", body: "for 适合遍历字符串、列表、字典或其他可迭代对象。range(start, stop, step) 生成规律的整数序列，stop 永远不包含，因此循环次数通常要通过边界仔细计算。", points: ["range(n) 从 0 到 n-1；倒序时使用负步长。", "遍历字典时，items() 可以同时得到键和值。"], code: `total = 0\nfor number in range(1, 6):\n    total += number\nprint(total)` },
+      { title: "while 与循环终止", body: "while 在每轮开始前检查条件，适合“直到某件事发生”而不确定次数的任务。循环体必须改变与条件相关的变量，否则会产生无法结束的死循环。", points: ["先设置初始值，再在循环体中更新，最后检查退出条件。", "可以用 while True 配合 break 构造菜单式循环。"], code: `guess = 0\nwhile guess != 7:\n    guess = int(input("猜数字："))\nprint("答对了")` },
+      { title: "break、continue 与嵌套循环", body: "break 直接结束当前所在的循环，continue 只跳过本轮剩余语句；在嵌套循环中，它们只影响最内层循环。阅读程序填空时要特别留意 break 前后的累加和输出。", points: ["continue 后本轮循环体剩余代码不会执行。", "嵌套循环的总次数要分别计算外层和内层的迭代次数。"], code: `for n in range(1, 6):\n    if n == 3:\n        continue\n    print(n, end=" ")` },
+      { title: "循环中的累加、计数与筛选", body: "很多综合题都可以归纳为三个变量：total 保存总和，count 保存数量，result 保存符合条件的元素。先初始化，再遍历，满足条件时更新，是最稳定的模板。", points: ["累加器初值通常为 0，计数器初值通常为 0，列表初值通常为 []。", "循环结束后再统一输出结果，避免在循环内重复打印不完整数据。"], code: `total = 0\npassed = []\nfor score in [58, 76, 91, 49]:\n    if score >= 60:\n        passed.append(score)\n        total += score\nprint(len(passed), total)` },
+    ],
+    functions: [
+      { title: "为什么要使用函数", body: "函数把一段可复用逻辑封装成有名字的工具，使主程序更短、更易测试。定义函数不会立即执行函数体，只有写出调用表达式时，Python 才会真正运行其中的语句。", points: ["函数名应体现动作或结果，如 calculate_total、is_pass。", "一个函数最好完成一个清晰任务，避免把输入、计算、界面和文件操作全部塞在一起。"], code: `def greet(name):\n    print(f"你好，{name}！")\n\ngreet("小林")` },
+      { title: "参数：让函数处理不同数据", body: "形参是定义时的占位名称，实参是调用时传入的具体值。位置参数按顺序匹配，关键字参数按名字匹配；默认参数让调用者可以省略某些常用配置。", points: ["位置参数必须放在对应位置，关键字参数可以调整书写顺序。", "带默认值的参数通常放在没有默认值的参数之后。"], code: `def power(base, exponent=2):\n    return base ** exponent\nprint(power(3))\nprint(power(base=2, exponent=3))` },
+      { title: "return 与 None", body: "return 会把结果交还给调用者并立即结束函数。print 只是把内容显示到屏幕上，返回值仍然是 None；如果函数没有显式 return，调用结果同样是 None。", points: ["需要继续计算、比较或写入文件时，应该使用 return。", "一个函数可以根据不同分支返回不同结果，但返回类型最好保持一致。"], code: `def average(a, b):\n    return (a + b) / 2\nresult = average(80, 90)\nprint(result)` },
+      { title: "作用域与变量生命周期", body: "函数内部创建的变量默认属于局部作用域，函数调用结束后就不能在函数外直接使用。函数外的变量是全局变量，虽然可以读取，但不建议大量依赖 global 修改它。", points: ["局部变量优先于同名全局变量。", "通过参数传入数据、通过 return 返回结果，比修改全局变量更容易维护。"], code: `total = 10\ndef add(value):\n    total = value + 1\n    return total\nprint(add(4), total)` },
+      { title: "模块与代码复用", body: "把相关函数放入独立的 .py 文件，就可以在其他程序中 import 使用。模块化能减少复制粘贴，也便于分别测试；导入模块时，模块顶层代码会被执行。", points: ["import module 后通过 module.name 访问成员。", "from module import name 可以直接导入指定成员，但要注意命名冲突。"], code: `# tools.py\ndef is_pass(score):\n    return score >= 60\n\n# main.py\nfrom tools import is_pass\nprint(is_pass(75))` },
+      { title: "从问题到函数的拆分方法", body: "面对综合题，可以先圈出重复动作，再为每个动作设计输入和输出。例如文件题可拆成 read_scores、filter_passed、write_result 三个函数，主程序只负责按顺序调用。", points: ["先写函数签名，再补函数体，最后用一组小数据测试。", "函数的输入输出越明确，越容易定位错误和复用。"], code: `def is_valid_score(score):\n    return 0 <= score <= 100\n\nfor value in [80, 120, -1]:\n    print(value, is_valid_score(value))` },
+    ],
+    files: [
+      { title: "文件路径、编码与打开", body: "open() 接收路径、模式和编码，返回一个文件对象。Windows 路径中的反斜杠可能被当作转义符，题目中可使用原始字符串、正斜杠或 pathlib；中文文本通常明确指定 encoding='utf-8'。", points: ["r 表示读取，w 表示覆盖写，a 表示追加写。", "打开文件失败时要检查路径、文件名、权限和编码。"], code: `with open("scores.txt", "r", encoding="utf-8") as f:\n    text = f.read()\nprint(text)` },
+      { title: "整段读取、按行读取与迭代", body: "read() 把整个文件读成一个字符串，适合小文件；readline() 一次读一行；readlines() 返回行列表。直接 `for line in f` 会逐行读取，通常更节省内存。", points: ["文件指针会随着读取向后移动，重复 read() 可能读到空字符串。", "处理每一行前常用 strip() 去掉换行和两端空白。"], code: `with open("data.txt", encoding="utf-8") as f:\n    for line in f:\n        clean = line.strip()\n        if clean:\n            print(clean)` },
+      { title: "字符串清洗与 CSV 拆分", body: "文本文件中的一行通常同时包含字段、逗号和换行。先 strip() 再 split(',')，可以把一行拆成字段；如果字段本身可能含逗号，应使用 csv 模块而不是简单 split。", points: ["拆分后得到的字段仍然是字符串，需要按需要转换成 int 或 float。", "先判断字段数量，再解包到多个变量，可减少 ValueError。"], code: `line = "小林,92\\n"\nname, score = line.strip().split(",")\nprint(name, int(score))` },
+      { title: "写入、换行与覆盖风险", body: "write() 只写入传入的字符串，不会自动添加换行。w 模式会清空原内容后重新写入，a 模式在文件末尾追加；考试中应根据题目要求选择模式，避免误删原始数据。", points: ["写入多行时可显式拼接 '\\n'。", "写入列表时可以循环写入，也可以先 join 成一个字符串。"], code: `names = ["小林", "小周"]\nwith open("absent.txt", "w", encoding="utf-8") as out:\n    for name in names:\n        out.write(name + "\\n")` },
+      { title: "with 语句与异常处理", body: "with open(...) as f 会在代码块结束后自动关闭文件，即使代码块中途出现异常也能完成清理。遇到不确定的外部输入时，可以用 try/except 捕获常见错误，再给用户明确提示。", points: ["不要把所有异常都静默忽略，至少要输出可理解的错误信息。", "文件题优先写出 with 骨架，再补充读取、判断和写入逻辑。"], code: `try:\n    value = int(input("整数："))\nexcept ValueError:\n    print("请输入合法整数")` },
+      { title: "文件编程题六步法", body: "文件题可以固定为“打开 → 读取 → 清洗 → 判断 → 写入 → 统计输出”。先写最小可运行骨架，再逐步加入条件，不要一开始就把所有逻辑写成一行。", points: ["用列表保存筛选结果，最后用 len() 统计数量。", "处理完成后检查输出文件是否覆盖、是否换行、是否使用正确编码。"], code: `selected = []\nwith open("attendance.csv", encoding="utf-8") as f:\n    for line in f:\n        name, status = line.strip().split(",")\n        if status == "缺勤":\n            selected.append(name)\nprint(len(selected))` },
+    ],
+    gui: [
+      { title: "Tkinter 的事件驱动思想", body: "普通脚本从第一行执行到最后一行，而 GUI 程序创建窗口后会进入事件循环，等待鼠标点击、键盘输入等事件。按钮被点击时，Tkinter 才调用提前绑定的回调函数。", points: ["mainloop() 之前完成窗口和控件创建。", "事件函数应短小清楚，只负责读取控件、处理数据和更新结果。"], code: `import tkinter as tk\nroot = tk.Tk()\nroot.title("第一个窗口")\nroot.geometry("500x500")\nroot.mainloop()` },
+      { title: "根窗体与常用控件", body: "Tk() 创建根窗体，title 设置标题，geometry 设置初始大小。Label 用于显示文字，Entry 接收单行输入，Button 触发动作，Text 接收多行文本；控件必须指定父容器。", points: ["geometry 使用小写字母 x，例如 500x500。", "控件创建后还要调用 pack 或 grid，才能真正出现在窗口中。"], code: `entry = tk.Entry(root)\nentry.pack(pady=12)\nlabel = tk.Label(root, text="等待输入")\nlabel.pack()` },
+      { title: "pack 与 grid 布局", body: "pack 按上下左右方向快速排列控件，适合简单纵向界面；grid 使用行列定位，适合表单和标签—输入框对齐。一个父容器内不要混用 pack 和 grid。", points: ["padx、pady 可以增加外边距，fill 和 expand 可以控制伸展。", "grid(row=..., column=...) 的行列编号从 0 开始。"], code: `tk.Label(root, text="姓名").grid(row=0, column=0, padx=8, pady=8)\ntk.Entry(root).grid(row=0, column=1, padx=8, pady=8)` },
+      { title: "回调函数、get() 与 config()", body: "Button 的 command 参数需要一个函数对象，因此写 `command=check`，而不是 `command=check()`。Entry.get() 读取字符串，Label.config(text=...) 修改显示内容；读取后通常还要做数值转换。", points: ["按钮创建时不应提前执行回调。", "输入为空或格式错误时，用 try/except 给出提示而不是让程序崩溃。"], code: `def check():\n    value = float(entry.get())\n    result.config(text=f"结果：{value:.1f}")\n\nbutton = tk.Button(root, text="计算", command=check)` },
+      { title: "GUI 题的完整组织顺序", body: "考试中的窗口题可以按固定顺序组织：导入模块、定义回调、创建根窗体、创建输入控件、创建输出控件、创建按钮并绑定回调、布局控件、启动 mainloop。", points: ["先让窗口能够打开，再添加业务判断。", "回调函数中只通过控件对象读取和更新界面，避免变量名混乱。"], code: `import tkinter as tk\n\ndef show():\n    result.config(text=entry.get())\n\nroot = tk.Tk()\nentry = tk.Entry(root); entry.pack()\nresult = tk.Label(root, text=""); result.pack()\ntk.Button(root, text="显示", command=show).pack()\nroot.mainloop()` },
+      { title: "从模板扩展为可用小程序", body: "完成基础模板后，可以加入输入校验、清空按钮、单位说明和默认提示。扩展时每次只增加一个功能，并立即运行测试，能避免多个错误同时出现。", points: ["数值输入统一使用 float 或 int 转换。", "提示信息应写入 Label，而不是只 print 到控制台。"], code: `def clear():\n    entry.delete(0, tk.END)\n    result.config(text="等待输入")` },
+    ],
+    ai: [
+      { title: "AI、机器学习与深度学习", body: "人工智能是让机器表现出感知、推理、学习等智能行为的目标领域；机器学习是从数据中学习规律的方法；深度学习是使用多层神经网络的机器学习分支。三者是包含关系，不是互斥选项。", points: ["AI 是更大的概念，机器学习属于 AI，深度学习属于机器学习。", "选择题中看到“从数据中自动学习规律”，通常指机器学习。"], code: `AI\n└── Machine Learning\n    └── Deep Learning` },
+      { title: "监督学习与无监督学习", body: "监督学习使用带有目标标签的数据，例如根据历史成绩判断是否及格；无监督学习没有人工标签，目标是发现数据内部结构，例如把相似用户聚成几组。", points: ["分类和回归通常属于监督学习。", "聚类是典型的无监督学习任务。"], code: `监督学习：输入 + 标签 → 学习预测\n无监督学习：只有输入 → 发现结构` },
+      { title: "分类、回归与聚类", body: "分类的输出是离散类别，如垃圾邮件或正常邮件；回归的输出是连续数值，如房价或温度；聚类根据相似度自动形成若干组，不要求事先知道类别名称。", points: ["判断任务类型时先看输出是类别、数值还是分组。", "“预测明天温度”是回归，“判断是否合格”是分类。"], code: `分类：垃圾邮件 / 正常邮件\n回归：预测明日温度\n聚类：把用户分成若干群` },
+      { title: "训练集、测试集与泛化", body: "训练集用于学习模型参数，测试集用于模拟模型面对未知数据时的表现。若反复用测试集调参，测试集信息就会泄漏，评估结果会过于乐观，不能真实反映泛化能力。", points: ["训练集负责学习，测试集负责最后评价。", "模型在训练集表现很好并不代表一定能处理新数据。"], code: `数据 → 划分训练集 / 测试集\n训练集：fit\n测试集：evaluate` },
+      { title: "机器学习的一般流程", body: "一个完整流程通常包括收集数据、清洗数据、选择或提取特征、划分数据集、训练模型、评估效果和改进方案。流程题要记住“先处理数据，再训练，再评价”。", points: ["数据质量和特征选择会直接影响模型效果。", "评估指标应与任务类型匹配，不能只看训练准确率。"], code: `导入数据\n→ 清洗与预处理\n→ 特征提取\n→ 模型训练\n→ 测试评估` },
+      { title: "写出清晰的 Prompt", body: "高质量 Prompt 不只是提出一个模糊问题，还应说明角色、任务、已有材料、输出格式、受众和限制条件。条件越明确，回答越稳定，也越容易检查。", points: ["角色决定回答视角，格式决定输出结构，限制决定边界。", "复杂任务可以要求先给步骤，再给示例，最后给练习。"], code: `角色：Python 助教\n任务：解释 for 循环\n格式：先讲直觉，再给代码，再出 1 道练习\n限制：中文，面向初学者` },
+    ],
+  };
+
+  Object.entries(detailedTopics).forEach(([key, topics]) => {
+    deepContent[key].topics = topics;
+  });
+
   const escapeHtml = (value) =>
     String(value)
       .replaceAll("&", "&amp;")
@@ -159,6 +227,42 @@
     return icons[name] || "•";
   };
 
+  const navSections = [
+    ["io", "02", "输入输出与变量"],
+    ["types", "03", "数据类型与容器"],
+    ["control", "04", "程序控制结构"],
+    ["functions", "05", "函数与模块"],
+    ["files", "06", "文件与异常"],
+    ["gui", "07", "GUI 窗口"],
+    ["ai", "08", "AI 与机器学习"],
+  ];
+
+  function renderNavigation() {
+    const expanded = JSON.parse(localStorage.getItem("py-learn-expanded") || '["io"]');
+    const sectionButtons = navSections.map(([key, number, title]) => {
+      const topics = (deepContent[key]?.topics || []).map((topic, index) =>
+        `<button class="nav-subitem" data-section="${key}" data-topic="${key}-topic-${index}">${index + 1}. ${topic.title}</button>`
+      ).join("");
+      return `<div class="nav-section ${expanded.includes(key) ? "expanded" : ""}" data-nav-section="${key}">
+        <div class="nav-section-head">
+          <button class="nav-item" data-section="${key}"><span class="nav-index">${number}</span><span>${title}</span></button>
+          <button class="nav-chevron" data-toggle-nav="${key}" aria-label="展开${title}">›</button>
+        </div>
+        <div class="nav-sublist">${topics}</div>
+      </div>`;
+    }).join("");
+    navList.innerHTML = `
+      <button class="nav-item active" data-section="overview"><span class="nav-index">⌂</span><span>课程首页</span></button>
+      <button class="nav-item" data-section="exam"><span class="nav-index">01</span><span>考试蓝图</span></button>
+      <div class="nav-group-label">基础语法</div>
+      ${sectionButtons.slice(0, 4).join("")}
+      <div class="nav-group-label">重点应用</div>
+      ${sectionButtons.slice(4).join("")}
+      <button class="nav-item nav-item-quiz" data-section="quiz"><span class="nav-index">✦</span><span>章节练习</span><span class="nav-dot"></span></button>`;
+  }
+
+  renderNavigation();
+
   function persist() {
     localStorage.setItem("py-learn-completed", JSON.stringify([...state.completed]));
     updateProgress();
@@ -181,15 +285,26 @@
     showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2200);
   }
 
-  function setSection(section) {
+  function setSection(section, topicId = "") {
     state.section = section;
     document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.section === section));
+    document.querySelectorAll(".nav-subitem").forEach((item) => item.classList.toggle("active", Boolean(topicId) && item.dataset.topic === topicId));
+    if (navSections.some(([key]) => key === section)) {
+      const expanded = new Set(JSON.parse(localStorage.getItem("py-learn-expanded") || "[]"));
+      expanded.add(section);
+      localStorage.setItem("py-learn-expanded", JSON.stringify([...expanded]));
+      document.querySelector(`[data-nav-section="${section}"]`)?.classList.add("expanded");
+    }
     const label = document.querySelector(`.nav-item[data-section="${section}"] span:not(.nav-index):not(.nav-dot)`)?.textContent || "总览";
     breadcrumbCurrent.textContent = label;
     render();
     sidebar.classList.remove("open");
     main.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (topicId) {
+      window.setTimeout(() => document.getElementById(topicId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   function render() {
@@ -312,6 +427,13 @@
           ${card.code ? codeBlock(card.code, "EXAMPLE") : ""}
         </div>
       </article>`).join("");
+    const topics = (lesson.topics || []).map((topic, index) => `
+      <article class="topic-block" id="${sectionKey}-topic-${index}">
+        <div class="topic-heading"><span class="topic-number">${String(index + 1).padStart(2, "0")}</span><h3>${topic.title}</h3></div>
+        <p>${topic.body}</p>
+        ${topic.points?.length ? `<ul class="topic-points">${topic.points.map((point) => `<li>${point}</li>`).join("")}</ul>` : ""}
+        ${topic.code ? `<div class="topic-example-label">示例 · EXAMPLE</div>${codeBlock(topic.code, "PYTHON")}` : ""}
+      </article>`).join("");
     const rules = lesson.rules.map(([term, meaning]) => `<div class="rule-row"><strong>${term}</strong><span>${meaning}</span></div>`).join("");
     const checks = lesson.checks.map(([question, answer]) => `<details class="check-detail"><summary>${question}</summary><p>${answer}</p></details>`).join("");
     const related = data.quizzes.filter((quiz) => {
@@ -345,6 +467,7 @@
       <section class="module-layout">
         <div class="module-main">
           <div class="content-card lesson-content"><div class="card-heading"><span class="card-kicker">LESSON NOTES</span><h2>核心概念，逐个吃透</h2></div><div class="lesson-grid">${cards}</div></div>
+          <div class="content-card topic-content"><div class="card-heading"><span class="card-kicker">TEXTBOOK TOPICS</span><h2>知识点分解与示例</h2><p class="card-subtitle">按照侧边栏顺序学习；每个主题都配有解释、要点和可运行代码。</p></div><div class="topic-list">${topics}</div></div>
           <div class="content-card"><div class="card-heading"><span class="card-kicker">EXAM CHECKLIST</span><h2>这三件事必须会</h2></div><div class="key-points">${keyPoints}</div></div>
           <div class="content-card"><div class="card-heading"><span class="card-kicker">SYNTAX TABLE</span><h2>一眼速查</h2></div><div class="rule-table">${rules}</div></div>
           <div class="content-card"><div class="card-heading"><span class="card-kicker">CODE TEMPLATE</span><h2>把模板敲一遍</h2><p class="card-subtitle">不要只看，建议复制到本地 Python 运行一次。</p></div>${codeBlock(section.syntax)}</div>
@@ -440,6 +563,20 @@
   }
 
   document.addEventListener("click", (event) => {
+    const toggleButton = event.target.closest("[data-toggle-nav]");
+    if (toggleButton) {
+      const key = toggleButton.dataset.toggleNav;
+      const section = document.querySelector(`[data-nav-section="${key}"]`);
+      section?.classList.toggle("expanded");
+      const expanded = [...document.querySelectorAll(".nav-section.expanded")].map((item) => item.dataset.navSection);
+      localStorage.setItem("py-learn-expanded", JSON.stringify(expanded));
+      return;
+    }
+    const topicButton = event.target.closest("[data-topic]");
+    if (topicButton) {
+      setSection(topicButton.dataset.section, topicButton.dataset.topic);
+      return;
+    }
     const sectionButton = event.target.closest("[data-section]");
     if (sectionButton) {
       setSection(sectionButton.dataset.section);
@@ -478,10 +615,6 @@
     }
   });
 
-  navList.addEventListener("click", (event) => {
-    const item = event.target.closest("[data-section]");
-    if (item) setSection(item.dataset.section);
-  });
   document.getElementById("menuToggle").addEventListener("click", () => sidebar.classList.add("open"));
   document.getElementById("sidebarClose").addEventListener("click", () => sidebar.classList.remove("open"));
   document.getElementById("resetProgress").addEventListener("click", () => {
