@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="面向东华大学计算思维与人工智能（Python语言程序与设计）课程的期末复习站。"
+    />
+    <title>Py-learn for DHU · Python 复习站</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span>py</span><i>↗</i></div>
+          <div>
+            <div class="brand-name">PY-LEARN</div>
+            <div class="brand-sub">FOR DHU</div>
+          </div>
+        </div>
+
+        <button class="sidebar-close" id="sidebarClose" aria-label="关闭侧边栏">×</button>
+
+        <div class="sidebar-label">REVIEW MAP</div>
+        <nav class="nav-list" id="navList" aria-label="复习板块">
+          <button class="nav-item active" data-section="overview"><span class="nav-index">00</span><span>总览</span></button>
+          <button class="nav-item" data-section="exam"><span class="nav-index">01</span><span>考试结构</span></button>
+          <button class="nav-item" data-section="io"><span class="nav-index">02</span><span>输入输出与变量</span></button>
+          <button class="nav-item" data-section="types"><span class="nav-index">03</span><span>数据类型</span></button>
+          <button class="nav-item" data-section="control"><span class="nav-index">04</span><span>程序控制结构</span></button>
+          <button class="nav-item" data-section="functions"><span class="nav-index">05</span><span>函数</span></button>
+          <button class="nav-item" data-section="files"><span class="nav-index">06</span><span>文件读写</span></button>
+          <button class="nav-item" data-section="gui"><span class="nav-index">07</span><span>GUI 窗口</span></button>
+          <button class="nav-item" data-section="ai"><span class="nav-index">08</span><span>AI 与机器学习</span></button>
+          <button class="nav-item nav-item-quiz" data-section="quiz"><span class="nav-index">09</span><span>综合练习</span><span class="nav-dot"></span></button>
+        </nav>
+
+        <div class="sidebar-progress">
+          <div class="progress-heading"><span>复习进度</span><strong id="progressText">0 / 12</strong></div>
+          <div class="progress-track"><span id="progressBar"></span></div>
+          <p>完成练习后，进度会保存在本机浏览器。</p>
+        </div>
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <span>2026 秋季学期</span>
+          <span class="footer-code">v0.1</span>
+        </div>
+      </aside>
+
+      <div class="page">
+        <header class="topbar">
+          <div class="breadcrumb"><span>DHU / COURSE REVIEW</span><b id="breadcrumbCurrent">总览</b></div>
+          <button class="menu-toggle" id="menuToggle" aria-label="打开复习导航">☰</button>
+          <div class="topbar-actions">
+            <div class="live-pill"><span></span>静态练习模式</div>
+            <button class="icon-button" id="resetProgress" title="清空练习进度" aria-label="清空练习进度">↻</button>
+          </div>
+        </header>
+
+        <main id="mainContent" tabindex="-1"></main>
+
+        <footer class="site-footer">
+          <span>PY-LEARN FOR DHU</span>
+          <span>把逻辑练成直觉。</span>
+        </footer>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
