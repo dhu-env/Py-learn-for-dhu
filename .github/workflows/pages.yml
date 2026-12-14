@@ -25,10 +25,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      # Keep the artifact name explicit.  The Pages deploy action looks up
+      # this exact name via the Actions artifact API; using the generic v4
+      # uploader also makes the artifact visible consistently on reruns.
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
+          name: github-pages
           path: "."
+          include-hidden-files: true
+          retention-days: 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
