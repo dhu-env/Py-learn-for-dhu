@@ -267,14 +267,28 @@
       <pre><code>${escapeHtml(code)}</code></pre>
     </div>`;
 
+  function defaultStdinFor(code) {
+    const text = String(code);
+    if (/姓名：/.test(text) && /年龄：/.test(text)) return "小林\n18";
+    if (/姓名：/.test(text) && /分数：/.test(text)) return "小林\n92";
+    if (/年龄：/.test(text)) return "18";
+    if (/请输入两个整数/.test(text)) return "3 5";
+    if (/长：/.test(text) && /宽：/.test(text)) return "5\n2.4";
+    if (/单价：/.test(text) && /数量：/.test(text)) return "12.5\n3";
+    if (/猜数字/.test(text)) return "7";
+    if (/n：/.test(text)) return "10";
+    return "";
+  }
+
   function runnerBlock(code, label = "PYTHON", stdin = "") {
     const id = `python-editor-${++editorSequence}`;
     const acceptsInput = /\binput\s*\(/.test(code);
+    const preparedStdin = stdin || (acceptsInput ? defaultStdinFor(code) : "");
     return `
       <div class="run-card">
         <div class="run-card-heading"><span>${label}</span><span>Python 3 · 浏览器运行</span></div>
         <textarea class="python-source" id="${id}" spellcheck="false" aria-label="可编辑的 Python 代码">${escapeHtml(code)}</textarea>
-        ${acceptsInput ? `<label class="stdin-field"><span>程序输入 <small>每行对应一次 input()</small></span><textarea data-stdin-for="${id}" rows="2" spellcheck="false">${escapeHtml(stdin)}</textarea></label>` : ""}
+        ${acceptsInput ? `<label class="stdin-field"><span>程序输入 <small>每行对应一次 input()，可按需修改</small></span><textarea data-stdin-for="${id}" rows="2" spellcheck="false">${escapeHtml(preparedStdin)}</textarea></label>` : ""}
         <div class="run-toolbar">
           <button class="run-button" data-run-python="${id}"><span aria-hidden="true">▶</span>运行代码</button>
           <button class="run-utility" data-reset-python="${id}" title="恢复初始代码">恢复示例</button>
@@ -436,8 +450,9 @@
     buttons[exercise.answer]?.classList.add("correct");
     const passed = selected === exercise.answer;
     showAnswer(exercise.id, `<div class="answer-state ${passed ? "is-correct" : "is-wrong"}"><strong>${passed ? "答对了" : "再想一步"}</strong><span>${passed ? "✓" : "×"}</span></div><p>${exercise.explanation}</p>`);
-    markCompleted(exercise.id);
-    showToast(passed ? "回答正确，已记录进度" : "已标出正确选项，看看解析");
+    if (passed) markCompleted(exercise.id);
+    else markIncomplete(exercise.id);
+    showToast(passed ? "回答正确，已记录进度" : "已标出正确选项，看看解析；答对后才计入进度");
   }
 
   function answerChapterFill(id) {
@@ -449,7 +464,8 @@
     input.classList.toggle("correct", passed);
     input.classList.toggle("wrong", !passed);
     showAnswer(id, `<div class="answer-state ${passed ? "is-correct" : "is-wrong"}"><strong>${passed ? "填对了" : "标准答案"}</strong><span>${passed ? "✓" : exercise.answerDisplay}</span></div><p>${exercise.explanation}</p>`);
-    markCompleted(id);
+    if (passed) markCompleted(id);
+    else markIncomplete(id);
     showToast(passed ? "填空正确，已记录进度" : `答案是 ${exercise.answerDisplay}`);
   }
 
@@ -815,6 +831,12 @@
     document.querySelector(`[data-quiz-card="${id}"]`)?.classList.add("completed");
   }
 
+  function markIncomplete(id) {
+    state.completed.delete(id);
+    persist();
+    document.querySelector(`[data-quiz-card="${id}"]`)?.classList.remove("completed");
+  }
+
   function showAnswer(id, html) {
     const panel = document.getElementById(`answer-${id}`);
     if (panel) {
@@ -834,7 +856,8 @@
     showAnswer(quiz.id, `<div class="answer-state ${passed ? "is-correct" : "is-wrong"}"><strong>${passed ? "答对了" : "再想一步"}</strong><span>${passed ? "✓" : "×"}</span></div><p>${quiz.explanation}</p>`);
     if (passed) showToast("回答正确，已记录进度");
     else showToast("已标出正确选项，看看解析");
-    markCompleted(quiz.id);
+    if (passed) markCompleted(quiz.id);
+    else markIncomplete(quiz.id);
   }
 
   function handleFill(id) {
@@ -845,7 +868,8 @@
     input.classList.toggle("correct", passed);
     input.classList.toggle("wrong", !passed);
     showAnswer(id, `<div class="answer-state ${passed ? "is-correct" : "is-wrong"}"><strong>${passed ? "填对了" : "标准答案"}</strong><span>${passed ? "✓" : quiz.answerDisplay}</span></div><p>${quiz.explanation}</p>`);
-    markCompleted(id);
+    if (passed) markCompleted(id);
+    else markIncomplete(id);
     showToast(passed ? "回答正确，已记录进度" : `答案是 ${quiz.answerDisplay}`);
   }
 
