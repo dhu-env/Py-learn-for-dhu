@@ -199,6 +199,60 @@
     deepContent[key].topics = topics;
   });
 
+  const chapterExercises = {
+    io: [
+      { id: "ch-io-choice", type: "choice", title: "概念辨析", prompt: "执行 `raw = input()` 后，raw 的类型是什么？", options: ["int", "str", "float", "bool"], answer: 1, explanation: "input() 只读取一行文本，返回值始终是 str；需要计算时再显式转换。" },
+      { id: "ch-io-fill", type: "fill", title: "程序填空", prompt: "把输入的整数文本转换为整数：", code: `age = ______(input("年龄："))`, answers: ["int"], answerDisplay: "int", explanation: "int() 将由数字组成的字符串转换为整数；若可能有小数则使用 float()。" },
+      { id: "ch-io-output", type: "output", title: "预测输出", prompt: "输入单价 12.5、数量 3 后，程序会打印什么？", code: `price = float(input("单价："))\ncount = int(input("数量："))\nprint(f"应付：{price * count:.2f}")`, stdin: "12.5\n3", expected: "应付：37.50", explanation: "12.5 × 3 = 37.5，格式说明符 .2f 会补足两位小数。" },
+      { id: "ch-io-code", type: "coding", title: "编写程序", prompt: "读取矩形的长和宽，计算面积并保留两位小数输出。先运行样例，再尝试修改输入。", code: `length = float(input("长："))\nwidth = float(input("宽："))\n# 在这里计算并输出面积`, stdin: "5\n2.4", reference: `length = float(input("长："))\nwidth = float(input("宽："))\narea = length * width\nprint(f"面积：{area:.2f}")`, explanation: "输入的文本要先转成数值；计算与输出分开写，格式化输出可稳定控制小数位。" },
+    ],
+    types: [
+      { id: "ch-types-choice", type: "choice", title: "概念辨析", prompt: "创建一个空集合，正确写法是？", options: ["{}", "[]", "set()", "()"], answer: 2, explanation: "{} 表示空字典；空集合必须写 set()。" },
+      { id: "ch-types-fill", type: "fill", title: "程序填空", prompt: "把 4、5 两个元素逐项加入列表 values：", code: `values = [1, 2, 3]\nvalues.____([4, 5])`, answers: ["extend"], answerDisplay: "extend", explanation: "extend 会遍历参数并逐项追加；append([4, 5]) 会把整个列表作为一个嵌套元素追加。" },
+      { id: "ch-types-output", type: "output", title: "预测输出", prompt: "列表经过 append、排序后会打印什么？", code: `items = [3, 1, 2]\nitems.append(4)\nitems.sort()\nprint(items)\nprint(items[1:3])`, expected: "[1, 2, 3, 4]\n[2, 3]", explanation: "sort() 原地排序；切片 [1:3] 取下标 1、2，不包含结束位置 3。" },
+      { id: "ch-types-code", type: "coding", title: "编写程序", prompt: "从给定名单中去重，并按字母顺序输出。尝试先转换为集合，再排序。", code: `names = ["Lin", "Zhou", "Lin", "Wang"]\n# 去重并排序\nprint(names)`, reference: `names = ["Lin", "Zhou", "Lin", "Wang"]\nunique_names = sorted(set(names))\nprint(unique_names)`, explanation: "set() 去重，sorted() 返回排序后的新列表；集合本身不保证顺序。" },
+    ],
+    control: [
+      { id: "ch-control-choice", type: "choice", title: "概念辨析", prompt: "`range(2, 8, 2)` 会依次产生哪些整数？", options: ["2、4、6", "2、4、6、8", "0、2、4、6", "2 到 8 的全部整数"], answer: 0, explanation: "range 的 stop 不包含，因此最后一个值是 6。" },
+      { id: "ch-control-fill", type: "fill", title: "程序填空", prompt: "补全 range，使循环计算 1 到 100 的总和：", code: `total = 0\nfor n in ______(1, 101):\n    total += n`, answers: ["range"], answerDisplay: "range", explanation: "range(1, 101) 生成 1 到 100；101 是不包含的结束边界。" },
+      { id: "ch-control-output", type: "output", title: "预测输出", prompt: "continue 跳过 n 等于 3 的本轮，最终输出是什么？", code: `for n in range(1, 5):\n    if n == 3:\n        continue\n    print(n, end=" ")`, expected: "1 2 4", explanation: "continue 只结束当前这一轮，因此 3 不打印，循环仍继续到 4。" },
+      { id: "ch-control-code", type: "coding", title: "编写程序", prompt: "读取一个正整数 n，使用循环计算 1 到 n 的偶数之和。", code: `n = int(input("n："))\ntotal = 0\n# 在这里补充循环与判断\nprint(total)`, stdin: "10", reference: `n = int(input("n："))\ntotal = 0\nfor value in range(1, n + 1):\n    if value % 2 == 0:\n        total += value\nprint(total)`, explanation: "循环上界应为 n + 1；用取余判断偶数，并只累加符合条件的值。" },
+    ],
+    functions: [
+      { id: "ch-functions-choice", type: "choice", title: "概念辨析", prompt: "函数没有显式写 return 时，调用结果默认是什么？", options: ["0", "False", "None", "空字符串"], answer: 2, explanation: "Python 函数执行到末尾时会隐式返回 None。" },
+      { id: "ch-functions-fill", type: "fill", title: "程序填空", prompt: "补全关键字，让函数把计算结果交给调用者：", code: `def double(value):\n    ______ value * 2`, answers: ["return"], answerDisplay: "return", explanation: "return 会返回一个可继续计算的值；print 只显示内容。" },
+      { id: "ch-functions-output", type: "output", title: "预测输出", prompt: "调用函数时省略默认参数，输出是什么？", code: `def power(base, exponent=2):\n    return base ** exponent\n\nprint(power(3))\nprint(power(2, 3))`, expected: "9\n8", explanation: "第一次使用默认指数 2，第二次显式传入 3。" },
+      { id: "ch-functions-code", type: "coding", title: "编写程序", prompt: "定义 average(scores)，返回列表中所有分数的平均值，并用样例调用。", code: `def average(scores):\n    # 在这里返回平均值\n    pass\n\nprint(average([80, 90, 100]))`, reference: `def average(scores):\n    return sum(scores) / len(scores)\n\nprint(average([80, 90, 100]))`, explanation: "使用 sum() 求和、len() 求数量，再用 return 把结果交回调用位置。" },
+    ],
+    files: [
+      { id: "ch-files-choice", type: "choice", title: "概念辨析", prompt: "要在已有文本末尾继续写入，应使用哪种模式？", options: ["r", "w", "a", "x"], answer: 2, explanation: "a 是追加模式；w 会先清空原内容再写。" },
+      { id: "ch-files-fill", type: "fill", title: "程序填空", prompt: "逐行去掉文件内容两端空白与换行符：", code: `for line in f:\n    clean = line.______()`, answers: ["strip"], answerDisplay: "strip", explanation: "strip() 会返回去除两端空白（含换行符）后的新字符串。" },
+      { id: "ch-files-output", type: "output", title: "预测输出", prompt: "清理并拆分一行 CSV 后会输出什么？", code: `line = "小林,92\\n"\nname, score = line.strip().split(",")\nprint(name)\nprint(int(score) + 3)`, expected: "小林\n95", explanation: "strip() 去除换行，split(',') 得到两个字符串；分数再转换为整数后加 3。" },
+      { id: "ch-files-code", type: "coding", title: "编写程序", prompt: "读取 scores.txt（样例文件已放入浏览器虚拟目录），输出不低于 60 分的人数。", code: `passed = 0\nwith open("scores.txt", encoding="utf-8") as f:\n    for line in f:\n        score = int(line.strip())\n        # 在这里判断是否及格\nprint(passed)`, reference: `passed = 0\nwith open("scores.txt", encoding="utf-8") as f:\n    for line in f:\n        score = int(line.strip())\n        if score >= 60:\n            passed += 1\nprint(passed)`, explanation: "文件题先逐行读取并清理，再转换类型、判断条件并更新计数器。浏览器运行使用的是内置样例文件，不会读写本机文件。" },
+    ],
+    gui: [
+      { id: "ch-gui-choice", type: "choice", title: "概念辨析", prompt: "Tkinter 按钮点击后执行函数 check，正确绑定方式是？", options: ["command=check", "command=check()", "onclick=check", "bind=check()"], answer: 0, explanation: "command 接收函数对象；写 check() 会在创建按钮时立刻调用。" },
+      { id: "ch-gui-fill", type: "fill", title: "程序填空", prompt: "补全方法，启动窗口事件循环：", code: `root = tk.Tk()\nroot.______()`, answers: ["mainloop"], answerDisplay: "mainloop", explanation: "mainloop() 让窗口保持运行并响应用户事件。" },
+      { id: "ch-gui-output", type: "output", title: "预测输出", prompt: "判断函数处理 37.1 与 37.5 时分别返回什么？", code: `def check_temperature(value):\n    if value < 37.3:\n        return "正常"\n    return "复核"\n\nprint(check_temperature(37.1))\nprint(check_temperature(37.5))`, expected: "正常\n复核", explanation: "低于 37.3 返回“正常”，达到或超过阈值时返回“复核”。" },
+      { id: "ch-gui-code", type: "coding", title: "编写程序", prompt: "先完成温度判定函数，再运行测试。掌握逻辑后，把它放进 Tkinter 按钮回调中更新 Label。", code: `def check_temperature(value):\n    # 返回“正常”或“复核”\n    pass\n\nfor value in [36.8, 37.3, 38.0]:\n    print(value, check_temperature(value))`, reference: `def check_temperature(value):\n    if value < 37.3:\n        return "正常"\n    return "复核"\n\nfor value in [36.8, 37.3, 38.0]:\n    print(value, check_temperature(value))`, explanation: "浏览器可运行判定逻辑，但不能创建 Tkinter 桌面窗口。完整窗口骨架仍可查看本章示例和全站编程题参考答案。" },
+    ],
+    ai: [
+      { id: "ch-ai-choice", type: "choice", title: "概念辨析", prompt: "没有标签、目标是把相似用户分组，最符合哪种任务？", options: ["监督学习分类", "监督学习回归", "无监督学习聚类", "强化学习控制"], answer: 2, explanation: "聚类不依赖人工标签，属于无监督学习。" },
+      { id: "ch-ai-fill", type: "fill", title: "程序填空", prompt: "模型训练完成后，用于评估泛化能力的数据集通常称为：", code: `dataset = "______"  # 与训练集区分`, answers: ["测试集", "test", "test set"], answerDisplay: "测试集（test set）", explanation: "测试集用于估计模型在未见数据上的表现，不应反复用于拟合训练。" },
+      { id: "ch-ai-output", type: "output", title: "任务分类", prompt: "阅读代码，输出依次对应分类、回归还是聚类？", code: `tasks = ["是否及格", "明日气温", "用户分群"]\nfor task in tasks:\n    if task == "是否及格":\n        kind = "分类"\n    elif task == "明日气温":\n        kind = "回归"\n    else:\n        kind = "聚类"\n    print(kind)`, expected: "分类\n回归\n聚类", explanation: "离散类别是分类，连续数值是回归，无标签分组是聚类。" },
+      { id: "ch-ai-code", type: "coding", title: "编写程序", prompt: "编写一个简单规则函数 classify_score(score)：分数不低于 60 返回“通过”，否则返回“未通过”。", code: `def classify_score(score):\n    # 补充条件判断\n    pass\n\nprint(classify_score(75))\nprint(classify_score(48))`, reference: `def classify_score(score):\n    if score >= 60:\n        return "通过"\n    return "未通过"\n\nprint(classify_score(75))\nprint(classify_score(48))`, explanation: "这是基于明确规则的分类练习，用来理解离散类别输出；实际机器学习模型的判断由数据和训练过程得到。" },
+    ],
+  };
+
+  const chapterExerciseCount = Object.values(chapterExercises).reduce((sum, exercises) => sum + exercises.length, 0);
+  const totalExerciseCount = data.quizzes.length + chapterExerciseCount;
+
+  let editorSequence = 0;
+  const editorInstances = new Map();
+  let pythonWorker = null;
+  let pythonWorkerUrl = "";
+  let runnerActive = false;
+
   const escapeHtml = (value) =>
     String(value)
       .replaceAll("&", "&amp;")
@@ -212,6 +266,237 @@
       <div class="code-bar"><span class="code-language">${label}</span><button class="copy-code" data-code="${escapeHtml(code)}">复制</button></div>
       <pre><code>${escapeHtml(code)}</code></pre>
     </div>`;
+
+  function runnerBlock(code, label = "PYTHON", stdin = "") {
+    const id = `python-editor-${++editorSequence}`;
+    const acceptsInput = /\binput\s*\(/.test(code);
+    return `
+      <div class="run-card">
+        <div class="run-card-heading"><span>${label}</span><span>Python 3 · 浏览器运行</span></div>
+        <textarea class="python-source" id="${id}" spellcheck="false" aria-label="可编辑的 Python 代码">${escapeHtml(code)}</textarea>
+        ${acceptsInput ? `<label class="stdin-field"><span>程序输入 <small>每行对应一次 input()</small></span><textarea data-stdin-for="${id}" rows="2" spellcheck="false">${escapeHtml(stdin)}</textarea></label>` : ""}
+        <div class="run-toolbar">
+          <button class="run-button" data-run-python="${id}"><span aria-hidden="true">▶</span>运行代码</button>
+          <button class="run-utility" data-reset-python="${id}" title="恢复初始代码">恢复示例</button>
+          <button class="run-utility" data-copy-python="${id}" title="复制编辑器中的代码">复制代码</button>
+          <span class="run-status" id="status-${id}" aria-live="polite"></span>
+        </div>
+        <div class="run-output" id="output-${id}" role="status" aria-live="polite">运行结果会显示在这里。</div>
+      </div>`;
+  }
+
+  function lessonCode(code, label, sectionKey) {
+    const conceptual = sectionKey === "ai" && (/→|└|训练集：|无监督学习：|分类：|回归：|聚类：/.test(code));
+    return conceptual ? codeBlock(code, "CONCEPT") : runnerBlock(code, label);
+  }
+
+  function disposeEditors() {
+    editorInstances.forEach((editor) => {
+      try { editor.toTextArea(); } catch (_) { /* already detached */ }
+    });
+    editorInstances.clear();
+  }
+
+  function hydrateEditors(root) {
+    root.querySelectorAll(".python-source").forEach((textarea) => {
+      const original = textarea.value;
+      if (window.CodeMirror) {
+        const editor = window.CodeMirror.fromTextArea(textarea, {
+          mode: "python",
+          theme: "dracula",
+          lineNumbers: true,
+          lineWrapping: false,
+          indentUnit: 4,
+          tabSize: 4,
+        });
+        editor.setSize(null, "auto");
+        editorInstances.set(textarea.id, { editor, original });
+      } else {
+        editorInstances.set(textarea.id, { editor: null, textarea, original });
+      }
+    });
+  }
+
+  function editorValue(id) {
+    const entry = editorInstances.get(id);
+    if (!entry) return document.getElementById(id)?.value || "";
+    return entry.editor ? entry.editor.getValue() : entry.textarea.value;
+  }
+
+  function setEditorValue(id, value) {
+    const entry = editorInstances.get(id);
+    if (!entry) return;
+    if (entry.editor) entry.editor.setValue(value);
+    else entry.textarea.value = value;
+  }
+
+  function workerSource() {
+    return `
+      importScripts("https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js");
+      let pyodidePromise;
+      const getPyodide = () => pyodidePromise || (pyodidePromise = loadPyodide());
+      self.onmessage = async (event) => {
+        const { id, code, stdin } = event.data;
+        try {
+          const py = await getPyodide();
+          let stdout = "", stderr = "";
+          py.setStdout({ batched: (text) => { stdout += text; } });
+          py.setStderr({ batched: (text) => { stderr += text; } });
+          const input = JSON.stringify(String(stdin || ""));
+          const prefix = "import sys, io, builtins\\nsys.stdin = io.StringIO(" + input + ")\\nbuiltins.input = lambda prompt='': sys.stdin.readline().strip()\\n";
+          py.FS.writeFile("scores.txt", "48\\n61\\n92\\n55\\n76\\n");
+          py.FS.writeFile("attendance.csv", "小林,出勤\\n小周,缺勤\\n小郑,缺勤\\n");
+          py.FS.writeFile("data.txt", "小林\\n小周\\n\\n小郑\\n");
+          await py.runPythonAsync(prefix + code);
+          self.postMessage({ id, ok: true, stdout, stderr });
+        } catch (error) {
+          self.postMessage({ id, ok: false, stdout: "", stderr: String(error && (error.message || error) || "运行失败") });
+        }
+      };
+    `;
+  }
+
+  function ensurePythonWorker() {
+    if (pythonWorker) return Promise.resolve(pythonWorker);
+    if (!window.Worker || !window.Blob || !window.URL) return Promise.reject(new Error("当前浏览器不支持安全的代码运行器"));
+    pythonWorkerUrl = URL.createObjectURL(new Blob([workerSource()], { type: "text/javascript" }));
+    pythonWorker = new Worker(pythonWorkerUrl);
+    pythonWorker.pending = new Map();
+    pythonWorker.onmessage = (event) => {
+      const pending = pythonWorker.pending.get(event.data.id);
+      if (!pending) return;
+      pythonWorker.pending.delete(event.data.id);
+      pending.resolve(event.data);
+    };
+    pythonWorker.onerror = (event) => {
+      pythonWorker.pending?.forEach((pending) => pending.reject(new Error(event.message || "Python 环境加载失败")));
+      pythonWorker.pending?.clear();
+    };
+    return Promise.resolve(pythonWorker);
+  }
+
+  function runPython(code, stdin = "") {
+    if (runnerActive) return Promise.reject(new Error("已有代码正在运行，请稍候"));
+    runnerActive = true;
+    return ensurePythonWorker().then((worker) => new Promise((resolve, reject) => {
+      const id = `run-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const timer = window.setTimeout(() => {
+        worker.terminate();
+        pythonWorker = null;
+        runnerActive = false;
+        reject(new Error("运行超时：请检查是否存在死循环，或减少输入规模。"));
+      }, 10000);
+      worker.pending.set(id, {
+        resolve: (result) => { window.clearTimeout(timer); runnerActive = false; resolve(result); },
+        reject: (error) => { window.clearTimeout(timer); runnerActive = false; reject(error); },
+      });
+      worker.postMessage({ id, code, stdin });
+    })).catch((error) => {
+      runnerActive = false;
+      throw error;
+    });
+  }
+
+  function normalizeOutput(text) {
+    return String(text || "").replace(/\r\n/g, "\n").trim();
+  }
+
+  async function handleRunPython(button) {
+    const id = button.dataset.runPython;
+    const output = document.getElementById(`output-${id}`);
+    const status = document.getElementById(`status-${id}`);
+    const stdin = document.querySelector(`[data-stdin-for="${id}"]`)?.value || "";
+    const code = editorValue(id);
+    button.disabled = true;
+    status.textContent = "正在加载 Python 环境…";
+    output.className = "run-output is-running";
+    output.textContent = "首次运行会下载 Python 运行时，通常需要几秒钟。";
+    try {
+      const result = await runPython(code, stdin);
+      const combined = [result.stdout, result.stderr ? `错误：${result.stderr}` : ""].filter(Boolean).join("\n");
+      output.className = `run-output ${result.stderr ? "is-error" : "is-success"}`;
+      output.textContent = combined || "程序运行结束，但没有输出。";
+      status.textContent = result.stderr ? "运行完成 · 有错误" : "运行完成";
+    } catch (error) {
+      output.className = "run-output is-error";
+      output.textContent = error.message || String(error);
+      status.textContent = "无法运行";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function answerChapterChoice(button) {
+    const exercise = Object.values(chapterExercises).flat().find((item) => item.id === button.dataset.chapterChoice);
+    if (!exercise) return;
+    const selected = Number(button.dataset.option);
+    const buttons = document.querySelectorAll(`[data-chapter-choice="${exercise.id}"]`);
+    buttons.forEach((item) => item.classList.remove("selected", "correct", "wrong"));
+    button.classList.add("selected", selected === exercise.answer ? "correct" : "wrong");
+    buttons[exercise.answer]?.classList.add("correct");
+    const passed = selected === exercise.answer;
+    showAnswer(exercise.id, `<div class="answer-state ${passed ? "is-correct" : "is-wrong"}"><strong>${passed ? "答对了" : "再想一步"}</strong><span>${passed ? "✓" : "×"}</span></div><p>${exercise.explanation}</p>`);
+    markCompleted(exercise.id);
+    showToast(passed ? "回答正确，已记录进度" : "已标出正确选项，看看解析");
+  }
+
+  function answerChapterFill(id) {
+    const exercise = Object.values(chapterExercises).flat().find((item) => item.id === id);
+    const input = document.querySelector(`[data-chapter-fill="${id}"]`);
+    if (!exercise || !input) return;
+    const value = input.value.trim().toLowerCase().replace(/\s+/g, " ");
+    const passed = exercise.answers.some((answer) => answer.toLowerCase() === value);
+    input.classList.toggle("correct", passed);
+    input.classList.toggle("wrong", !passed);
+    showAnswer(id, `<div class="answer-state ${passed ? "is-correct" : "is-wrong"}"><strong>${passed ? "填对了" : "标准答案"}</strong><span>${passed ? "✓" : exercise.answerDisplay}</span></div><p>${exercise.explanation}</p>`);
+    markCompleted(id);
+    showToast(passed ? "填空正确，已记录进度" : `答案是 ${exercise.answerDisplay}`);
+  }
+
+  function revealChapterOutput(id) {
+    const exercise = Object.values(chapterExercises).flat().find((item) => item.id === id);
+    if (!exercise) return;
+    showAnswer(id, `<div class="reference-label">标准输出</div><pre class="expected-output">${escapeHtml(exercise.expected)}</pre><p>${exercise.explanation}</p>`);
+    markCompleted(id);
+  }
+
+  function checkChapterOutput(id) {
+    const exercise = Object.values(chapterExercises).flat().find((item) => item.id === id);
+    const card = document.querySelector(`[data-chapter-exercise="${id}"]`);
+    const output = card?.querySelector(".run-output");
+    if (!exercise || !output) return;
+    const actual = normalizeOutput(output.textContent);
+    const expected = normalizeOutput(exercise.expected);
+    const passed = actual === expected;
+    showAnswer(id, `<div class="answer-state ${passed ? "is-correct" : "is-wrong"}"><strong>${passed ? "输出正确" : "输出不一致"}</strong><span>${passed ? "✓" : "×"}</span></div><p>${passed ? "很好，运行结果与标准输出一致。" : `你的输出：${escapeHtml(actual || "（没有输出）")}<br>标准输出：${escapeHtml(expected)}`}</p><p>${exercise.explanation}</p>`);
+    if (passed) markCompleted(id);
+    showToast(passed ? "输出正确，已记录进度" : "请对照输出和解析再检查一次");
+  }
+
+  function revealChapterCode(id) {
+    const exercise = Object.values(chapterExercises).flat().find((item) => item.id === id);
+    if (!exercise) return;
+    showAnswer(id, `<div class="reference-label">参考实现</div>${runnerBlock(exercise.reference, "REFERENCE", exercise.stdin || "")}<p>${exercise.explanation}</p>`);
+    hydrateEditors(document.getElementById(`answer-${id}`));
+    markCompleted(id);
+  }
+
+  function renderChapterExercise(exercise, index) {
+    const typeLabel = exercise.type === "choice" ? "选择题" : exercise.type === "fill" ? "程序填空" : exercise.type === "output" ? "输出预测" : "代码编写";
+    const typeClass = exercise.type === "choice" ? "green" : exercise.type === "fill" ? "amber" : exercise.type === "output" ? "blue" : "purple";
+    let body = "";
+    if (exercise.type === "choice") {
+      body = `<div class="choice-grid">${exercise.options.map((option, i) => `<button class="choice-button" data-chapter-choice="${exercise.id}" data-option="${i}"><span class="choice-letter">${String.fromCharCode(65 + i)}</span><span>${option}</span></button>`).join("")}</div><div class="answer-panel" id="answer-${exercise.id}"></div>`;
+    } else if (exercise.type === "fill") {
+      body = `${codeBlock(exercise.code, "FILL") }<div class="fill-row"><input class="fill-input" data-chapter-fill="${exercise.id}" placeholder="输入答案" autocomplete="off" /><button class="check-button" data-chapter-fill-submit="${exercise.id}">检查答案</button></div><div class="answer-panel" id="answer-${exercise.id}"></div>`;
+    } else if (exercise.type === "output") {
+      const editor = runnerBlock(exercise.code, "OUTPUT", exercise.stdin || "");
+      body = `${editor}<div class="output-answer-actions"><button class="check-button" data-check-output="${exercise.id}">判断我的输出</button><button class="run-utility light-utility" data-reveal-output="${exercise.id}">查看标准输出</button></div><div class="answer-panel" id="answer-${exercise.id}"></div>`;
+    } else {
+      body = `${runnerBlock(exercise.code, "TASK", exercise.stdin || "")}<div class="coding-actions"><button class="check-button" data-reveal-chapter-code="${exercise.id}">查看参考实现 ${icon("arrow")}</button><span>先运行自己的代码，再对照解析</span></div><div class="answer-panel coding-answer" id="answer-${exercise.id}"></div>`;
+    }
+    return `<article class="chapter-exercise" data-chapter-exercise="${exercise.id}"><div class="exercise-top"><span class="exercise-number">${String(index + 1).padStart(2, "0")}</span><span class="quiz-type ${typeClass}">${typeLabel}</span><span class="exercise-title">${exercise.title}</span></div><h3>${exercise.prompt}</h3>${body}</article>`;
+  }
 
   const icon = (name) => {
     const icons = {
@@ -250,7 +535,7 @@
         </div>
         <div class="nav-sublist">${topics}</div>
       </div>`;
-    }).join("");
+    });
     navList.innerHTML = `
       <button class="nav-item active" data-section="overview"><span class="nav-index">⌂</span><span>课程首页</span></button>
       <button class="nav-item" data-section="exam"><span class="nav-index">01</span><span>考试蓝图</span></button>
@@ -269,7 +554,7 @@
   }
 
   function updateProgress() {
-    const total = data.quizzes.length;
+    const total = totalExerciseCount;
     const done = state.completed.size;
     progressText.textContent = `${done} / ${total}`;
     const percent = Math.round((done / total) * 100);
@@ -308,10 +593,13 @@
   }
 
   function render() {
+    disposeEditors();
+    editorSequence = 0;
     if (state.section === "overview") renderOverview();
     else if (state.section === "exam") renderExam();
     else if (state.section === "quiz") renderQuiz();
     else renderModule(state.section);
+    hydrateEditors(main);
     updateProgress();
   }
 
@@ -348,7 +636,7 @@
             <div class="terminal-line"><span class="line-no">02</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-key">for</span> <span class="syntax-name">topic</span> <span class="syntax-key">in</span> <span class="syntax-name">roadmap</span><span class="syntax-punc">:</span></div>
             <div class="terminal-line"><span class="line-no">03</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-name">practice</span><span class="syntax-punc">(</span><span class="syntax-name">topic</span><span class="syntax-punc">)</span></div>
             <div class="terminal-line"><span class="line-no">04</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-key">return</span> <span class="syntax-string">"ready_for_exam"</span></div>
-            <div class="terminal-output"><span>→</span> 7 chapters loaded <span>·</span> ${data.quizzes.length} challenges waiting</div>
+            <div class="terminal-output"><span>→</span> 7 chapters loaded <span>·</span> ${totalExerciseCount} challenges waiting</div>
           </div>
         </div>
       </section>
@@ -358,7 +646,7 @@
         <div class="stat-divider"></div>
         <div class="stat-item"><span class="stat-number">07</span><span class="stat-label">系统学习章节</span></div>
         <div class="stat-divider"></div>
-        <div class="stat-item"><span class="stat-number">${String(data.quizzes.length).padStart(2, "0")}</span><span class="stat-label">即时反馈练习</span></div>
+        <div class="stat-item"><span class="stat-number">${String(totalExerciseCount).padStart(2, "0")}</span><span class="stat-label">即时反馈练习</span></div>
         <div class="stat-divider"></div>
         <div class="stat-item"><span class="stat-number">02</span><span class="stat-label">编程题模板</span></div>
         <button class="stat-cta" data-section="exam">查看题型分布 ${icon("arrow")}</button>
@@ -424,7 +712,7 @@
         <div class="lesson-card-body">
           <h3>${card.title}</h3>
           <p>${card.body}</p>
-          ${card.code ? codeBlock(card.code, "EXAMPLE") : ""}
+          ${card.code ? lessonCode(card.code, "示例代码", sectionKey) : ""}
         </div>
       </article>`).join("");
     const topics = (lesson.topics || []).map((topic, index) => `
@@ -432,8 +720,9 @@
         <div class="topic-heading"><span class="topic-number">${String(index + 1).padStart(2, "0")}</span><h3>${topic.title}</h3></div>
         <p>${topic.body}</p>
         ${topic.points?.length ? `<ul class="topic-points">${topic.points.map((point) => `<li>${point}</li>`).join("")}</ul>` : ""}
-        ${topic.code ? `<div class="topic-example-label">示例 · EXAMPLE</div>${codeBlock(topic.code, "PYTHON")}` : ""}
+        ${topic.code ? `<div class="topic-example-label">示例 · EXAMPLE</div>${lessonCode(topic.code, "示例代码", sectionKey)}` : ""}
       </article>`).join("");
+    const practices = (chapterExercises[sectionKey] || []).map(renderChapterExercise).join("");
     const rules = lesson.rules.map(([term, meaning]) => `<div class="rule-row"><strong>${term}</strong><span>${meaning}</span></div>`).join("");
     const checks = lesson.checks.map(([question, answer]) => `<details class="check-detail"><summary>${question}</summary><p>${answer}</p></details>`).join("");
     const related = data.quizzes.filter((quiz) => {
@@ -468,9 +757,10 @@
         <div class="module-main">
           <div class="content-card lesson-content"><div class="card-heading"><span class="card-kicker">LESSON NOTES</span><h2>核心概念，逐个吃透</h2></div><div class="lesson-grid">${cards}</div></div>
           <div class="content-card topic-content"><div class="card-heading"><span class="card-kicker">TEXTBOOK TOPICS</span><h2>知识点分解与示例</h2><p class="card-subtitle">按照侧边栏顺序学习；每个主题都配有解释、要点和可运行代码。</p></div><div class="topic-list">${topics}</div></div>
+          <section class="content-card chapter-practice" id="chapter-practice"><div class="card-heading"><span class="card-kicker">PRACTICE BY CHAPTER</span><h2>本章练习</h2><p class="card-subtitle">选择、填空、输出预测和代码编写，每种题型都有即时反馈或可运行结果。</p></div><div class="chapter-practice-list">${practices}</div></section>
           <div class="content-card"><div class="card-heading"><span class="card-kicker">EXAM CHECKLIST</span><h2>这三件事必须会</h2></div><div class="key-points">${keyPoints}</div></div>
           <div class="content-card"><div class="card-heading"><span class="card-kicker">SYNTAX TABLE</span><h2>一眼速查</h2></div><div class="rule-table">${rules}</div></div>
-          <div class="content-card"><div class="card-heading"><span class="card-kicker">CODE TEMPLATE</span><h2>把模板敲一遍</h2><p class="card-subtitle">不要只看，建议复制到本地 Python 运行一次。</p></div>${codeBlock(section.syntax)}</div>
+          <div class="content-card"><div class="card-heading"><span class="card-kicker">CODE TEMPLATE</span><h2>把模板敲一遍</h2><p class="card-subtitle">在线编辑运行。首次运行需要联网加载 Python 环境；Tkinter 图形窗口不能在浏览器中弹出。</p></div>${lessonCode(section.syntax, "章节模板", sectionKey)}</div>
           <div class="content-card memory-card"><div class="card-heading"><span class="card-kicker">ONE-LINE MEMORY</span><h2>考前 10 秒回忆</h2></div><p>${lesson.memory}</p></div>
           <div class="content-card"><div class="card-heading"><span class="card-kicker">CHECK YOURSELF</span><h2>章末自测</h2></div><div class="check-details">${checks}</div></div>
         </div>
@@ -511,7 +801,10 @@
     } else if (quiz.type === "fill") {
       body = `${codeBlock(quiz.code)}<div class="fill-row"><input class="fill-input" data-fill="${quiz.id}" placeholder="输入答案" autocomplete="off" /><button class="check-button" data-fill-submit="${quiz.id}">提交答案</button></div><div class="answer-panel" id="answer-${quiz.id}"></div>`;
     } else {
-      body = `${codeBlock(quiz.code, "TASK")}<div class="coding-actions"><button class="check-button" data-reveal="${quiz.id}">${quiz.answerDisplay} ${icon("arrow")}</button><span>自查 ${quiz.checklist.length} 个得分点</span></div><div class="answer-panel coding-answer" id="answer-${quiz.id}"></div>`;
+      const starter = quiz.category === "GUI 编程题"
+        ? `${runnerBlock(quiz.code, "TASK", quiz.stdin || "")}<p class="runner-note">浏览器中先练习判定逻辑；Tkinter 桌面窗口请对照参考实现运行。</p>`
+        : runnerBlock(quiz.code, "TASK", quiz.stdin || "");
+      body = `${starter}<div class="coding-actions"><button class="check-button" data-reveal="${quiz.id}">${quiz.answerDisplay} ${icon("arrow")}</button><span>先运行自己的代码，再自查 ${quiz.checklist.length} 个得分点</span></div><div class="answer-panel coding-answer" id="answer-${quiz.id}"></div>`;
     }
     return `<article class="quiz-card ${done ? "completed" : ""}" data-quiz-card="${quiz.id}"><div class="quiz-card-top"><div class="quiz-meta"><span class="quiz-number">${String(absoluteIndex + 1).padStart(2, "0")}</span><span class="quiz-type ${typeClass}">${typeLabel}</span><span class="quiz-category">${quiz.category}</span></div><span class="completion-mark">${done ? "✓ 已完成" : `题目 ${String(visibleIndex + 1).padStart(2, "0")}`}</span></div><h2>${quiz.prompt}</h2>${body}</article>`;
   }
@@ -558,7 +851,11 @@
 
   function revealCoding(id) {
     const quiz = data.quizzes.find((item) => item.id === id);
-    showAnswer(id, `<div class="reference-label">参考答案</div>${codeBlock(quiz.reference)}<div class="checklist"><strong>得分点清单</strong>${quiz.checklist.map((item) => `<label><input type="checkbox" /> <span>${item}</span></label>`).join("")}</div><p>${quiz.explanation}</p>`);
+    const reference = quiz.category === "GUI 编程题"
+      ? `${codeBlock(quiz.reference, "REFERENCE")}`
+      : runnerBlock(quiz.reference, "REFERENCE", quiz.stdin || "");
+    showAnswer(id, `<div class="reference-label">参考答案</div>${reference}<div class="checklist"><strong>得分点清单</strong>${quiz.checklist.map((item) => `<label><input type="checkbox" /> <span>${item}</span></label>`).join("")}</div><p>${quiz.explanation}</p>`);
+    if (quiz.category !== "GUI 编程题") hydrateEditors(document.getElementById(`answer-${id}`));
     markCompleted(id);
   }
 
@@ -600,7 +897,56 @@
     const filterButton = event.target.closest("[data-filter]");
     if (filterButton) {
       state.filter = filterButton.dataset.filter;
+      disposeEditors();
+      editorSequence = 0;
       renderQuiz();
+      hydrateEditors(main);
+      return;
+    }
+    const runButton = event.target.closest("[data-run-python]");
+    if (runButton) {
+      handleRunPython(runButton);
+      return;
+    }
+    const resetButton = event.target.closest("[data-reset-python]");
+    if (resetButton) {
+      setEditorValue(resetButton.dataset.resetPython, editorInstances.get(resetButton.dataset.resetPython)?.original || "");
+      const resetOutput = document.getElementById(`output-${resetButton.dataset.resetPython}`);
+      if (resetOutput) {
+        resetOutput.className = "run-output";
+        resetOutput.textContent = "运行结果会显示在这里。";
+      }
+      return;
+    }
+    const copyPythonButton = event.target.closest("[data-copy-python]");
+    if (copyPythonButton) {
+      const value = editorValue(copyPythonButton.dataset.copyPython);
+      navigator.clipboard?.writeText(value).then(() => showToast("代码已复制")).catch(() => showToast("复制失败，请手动选择代码"));
+      return;
+    }
+    const chapterChoice = event.target.closest("[data-chapter-choice]");
+    if (chapterChoice) {
+      answerChapterChoice(chapterChoice);
+      return;
+    }
+    const chapterFill = event.target.closest("[data-chapter-fill-submit]");
+    if (chapterFill) {
+      answerChapterFill(chapterFill.dataset.chapterFillSubmit);
+      return;
+    }
+    const outputReveal = event.target.closest("[data-reveal-output]");
+    if (outputReveal) {
+      revealChapterOutput(outputReveal.dataset.revealOutput);
+      return;
+    }
+    const outputCheck = event.target.closest("[data-check-output]");
+    if (outputCheck) {
+      checkChapterOutput(outputCheck.dataset.checkOutput);
+      return;
+    }
+    const codeReveal = event.target.closest("[data-reveal-chapter-code]");
+    if (codeReveal) {
+      revealChapterCode(codeReveal.dataset.revealChapterCode);
       return;
     }
     const copyButton = event.target.closest(".copy-code");
@@ -611,7 +957,8 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && event.target.matches(".fill-input")) {
-      handleFill(event.target.dataset.fill);
+      if (event.target.dataset.chapterFill) answerChapterFill(event.target.dataset.chapterFill);
+      else handleFill(event.target.dataset.fill);
     }
   });
 

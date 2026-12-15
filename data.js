@@ -231,7 +231,13 @@ ls.______(x)`,
       type: "coding",
       category: "GUI 编程题",
       prompt: "制作 500×500 的体温筛查窗口：输入体温后，低于 37.3℃ 显示“体温正常，可以通行”，否则显示“体温异常，请进行二次复核”。",
-      code: `# 需要完成：创建窗口、Entry、Button、Label，并绑定判断函数`,
+      code: `# 浏览器先运行逻辑；完整 Tkinter 窗口见右侧参考实现
+def check_temperature(value):
+    # 在这里补充判断并返回提示文字
+    pass
+
+for value in [36.8, 37.3, 38.0]:
+    print(value, check_temperature(value))`,
       answerDisplay: "参考解法",
       reference: `import tkinter as tk
 
@@ -260,8 +266,15 @@ root.mainloop()`,
       type: "coding",
       category: "文件编程题",
       prompt: "读取 attendance.csv，筛选缺勤人员，写入 absent.txt，并输出缺勤人数与姓名。",
-      code: `# 假设每行格式：姓名,出勤状态
-# 出勤状态为“缺勤”时写入 absent.txt`,
+      code: `absent = []
+with open("attendance.csv", "r", encoding="utf-8") as f:
+    for line in f:
+        name, status = line.strip().split(",")
+        # 补充筛选条件
+        pass
+
+print("缺勤人数：", len(absent))
+print("缺勤名单：", absent)`,
       answerDisplay: "参考解法",
       reference: `absent = []
 

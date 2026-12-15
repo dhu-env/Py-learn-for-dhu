@@ -8,6 +8,8 @@
       content="面向东华大学计算思维与人工智能（Python语言程序与设计）课程的期末复习站。"
     />
     <title>Py-learn for DHU · Python 复习站</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/dracula.min.css" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -27,7 +29,7 @@
         <nav class="nav-list" id="navList" aria-label="复习板块"></nav>
 
         <div class="sidebar-progress">
-          <div class="progress-heading"><span>复习进度</span><strong id="progressText">0 / 12</strong></div>
+          <div class="progress-heading"><span>复习进度</span><strong id="progressText">0 / 40</strong></div>
           <div class="progress-track"><span id="progressBar"></span></div>
           <p>完成练习后，进度会保存在本机浏览器。无需登录。</p>
         </div>
@@ -62,7 +64,10 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="./data.js"></script>
-    <script src="./app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
+    <!-- Versioned local assets prevent stale lesson data after a GitHub Pages deploy. -->
+    <script src="./data.js?v=20261215"></script>
+    <script src="./app.js?v=20261215"></script>
   </body>
 </html>
